@@ -1,0 +1,35 @@
+# ------------------------------- SERVICES ------------------------------- #
+services:
+  mongodb:
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: 123456789
+    healthcheck:
+      test: [ "CMD", "mongosh", "--eval=db.runCommand({ ping: 1 }).ok" ]
+    image: mongo
+    networks:
+      - mongodb_network
+    ports:
+      - 27017:27017
+    restart: always
+    volumes:
+      - ./data:/data/db
+  mongo-express:
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://admin:123456789@mongodb:27017/
+      ME_CONFIG_BASICAUTH_ENABLED: true
+      ME_CONFIG_BASICAUTH_USERNAME: adminroot
+      ME_CONFIG_BASICAUTH_PASSWORD: 123456789
+    image: mongo-express
+    networks:
+      - mongodb_network
+    ports:
+      - 8081:8081
+
+# ------------------------------- NETWORKS ------------------------------- #
+networks:
+  mongodb_network:
+    driver: bridge
